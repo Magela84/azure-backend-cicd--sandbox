@@ -1,0 +1,73 @@
+name: Backend CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build -t backend-sandbox:${{ github.sha }} .
+
+      - name: Capture image ID
+        run: |
+          IMAGE_ID=$(docker image inspect --format '{{.Id}}' backend-sandbox:${{ github.sha }})
+          echo "IMAGE_ID=$IMAGE_ID" >> "$GITHUB_ENV"
+
+      - name: Deploy to test environment
+        run: |
+          docker run -d \
+            --name backend-test \
+            -p 127.0.0.1:3333:3333 \
+            "$IMAGE_ID"
+
+      - name: Validate test environment
+        run: |
+          curl --fail --retry 10 \
+            --retry-connrefused \
+            --retry-delay 2 \
+            http://localhost:3333/health | jq -e '.status == "healthy"'
+
+      - name: Promote same image to simulated production
+        run: |
+          docker run -d \
+            --name backend-prod \
+            -p 127.0.0.1:3334:3333 \
+            "$IMAGE_ID"
+
+      - name: Validate production environment
+        run: |
+          curl --fail --retry 10 \
+            --retry-connrefused \
+            --retry-delay 2 \
+            http://localhost:3334/health | jq -e '.status == "healthy"'
+
+      - name: Verify image consistency
+        run: |
+          TEST_IMAGE=$(docker inspect --format '{{.Image}}' backend-test)
+          PROD_IMAGE=$(docker inspect --format '{{.Image}}' backend-prod)
+
+          echo "Test image: $TEST_IMAGE"
+          echo "Production image: $PROD_IMAGE"
+
+          test "$TEST_IMAGE" = "$PROD_IMAGE"
+          echo "SUCCESS: Both environments use the same image."
+
+      - name: Cleanup containers
+        if: always()
+        run: |
+          docker rm -f backend-test backend-prod 2>/dev/null || true
