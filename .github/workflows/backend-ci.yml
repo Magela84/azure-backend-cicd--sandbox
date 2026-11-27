@@ -37,6 +37,7 @@ jobs:
 
       - name: Validate test environment
         run: |
+        sleep 5 
           curl --fail --retry 10 \
             --retry-connrefused \
             --retry-delay 2 \
@@ -45,7 +46,7 @@ jobs:
       - name: Promote same image to simulated production
         run: |
           docker run -d \
-            --name backend-prod \
+            --name backend-prod \S
             -p 127.0.0.1:3334:3333 \
             "$IMAGE_ID"
 
