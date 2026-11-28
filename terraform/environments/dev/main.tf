@@ -9,7 +9,7 @@ module "acr" {
   acr_name            = var.acr_name
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
-  sku                 = "Basic"
+  sku                 = "Premium"
 }
 
 module "app_service" {
@@ -19,7 +19,7 @@ module "app_service" {
   service_plan_name   = var.service_plan_name
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
-  sku_name            = "B1"
+  sku_name            = "P1v2"
   docker_image_name   = var.docker_image_name
   acr_login_server    = module.acr.login_server
 }

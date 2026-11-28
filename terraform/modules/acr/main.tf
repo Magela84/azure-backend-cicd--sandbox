@@ -5,4 +5,13 @@ resource "azurerm_container_registry" "acr" {
   location            = var.location
   sku                 = var.sku
   admin_enabled       = false
+
+  anonymous_pull_enabled        = false
+  data_endpoint_enabled         = true
+  public_network_access_enabled = false
+  zone_redundancy_enabled       = true
+  quarantine_policy_enabled     = true
+
+  retention_policy_in_days = 7
+
 }
