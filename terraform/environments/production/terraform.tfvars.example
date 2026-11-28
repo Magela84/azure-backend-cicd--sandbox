@@ -1,0 +1,6 @@
+resource_group_name = "back-prod-rg"
+location            = "eastus"
+acr_name            = "backprodacr"
+app_name            = "back-prod-app"
+service_plan_name   = "back-prod-plan"
+docker_image_name   = "back-image:latest"

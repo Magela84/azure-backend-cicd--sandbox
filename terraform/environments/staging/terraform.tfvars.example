@@ -1,0 +1,6 @@
+resource_group_name = "back-staging-rg"
+location            = "eastus"
+acr_name            = "backstagingacr"
+app_name            = "back-staging-app"
+service_plan_name   = "back-staging-plan"
+docker_image_name   = "back-image:latest"
