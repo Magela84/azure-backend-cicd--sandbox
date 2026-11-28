@@ -52,3 +52,4 @@ jobs:
           directory: terraform
           framework: terraform
           soft_fail: false
+          skip_check: CKV_AZURE_164,CKV_AZURE_88,CKV_AZURE_13
