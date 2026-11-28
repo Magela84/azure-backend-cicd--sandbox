@@ -1,4 +1,5 @@
 
+#checkov:skip=CKV_AZURE_164:Signed image trust is managed by the registry admission platform, not by this module.
 resource "azurerm_container_registry" "acr" {
   name                = var.acr_name
   resource_group_name = var.resource_group_name
@@ -13,5 +14,10 @@ resource "azurerm_container_registry" "acr" {
   quarantine_policy_enabled     = true
 
   retention_policy_in_days = 7
+
+  georeplications {
+    location                = var.location == "eastus" ? "westus" : "eastus"
+    zone_redundancy_enabled = true
+  }
 
 }

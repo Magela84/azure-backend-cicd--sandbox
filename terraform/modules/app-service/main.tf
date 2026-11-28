@@ -7,8 +7,11 @@ resource "azurerm_service_plan" "plan" {
   os_type                = "Linux"
   sku_name               = var.sku_name
   zone_balancing_enabled = true
+  worker_count           = 2
 }
 
+#checkov:skip=CKV_AZURE_88:Azure Files is an application-specific storage requirement and is not provisioned by this module.
+#checkov:skip=CKV_AZURE_13:Authentication requires an externally managed Entra app registration and is not provisioned here.
 resource "azurerm_linux_web_app" "app" {
   name                          = var.app_name
   resource_group_name           = var.resource_group_name
